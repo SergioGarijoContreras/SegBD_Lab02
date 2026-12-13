@@ -1,25 +1,25 @@
-version: "3.8"
 services:
   postgres:
     image: postgres:15
-    ports: ["5432:5432"]
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_HOST_AUTH_METHOD: trust    # ❌ INSEGURO
-      POSTGRES_DB: postgres
-
+      POSTGRES_PASSWORD: "RootSeguro#2026#PG" #Contraseña Postgres
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256 #Autenticación Postgres
+    volumes:
+      - ./certs:/certs:ro #Certificados TLS
+    command: >
+      -c ssl=on
+      -c ssl_cert_file=/certs/server.crt
+      -c ssl_key_file=/certs/server.key
+      -c log_connections=on
+      -c log_disconnections=on
   mysql:
     image: mysql:8
-    ports: ["3306:3306"]
     environment:
-      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"   # ❌ INSEGURO
+      MYSQL_ROOT_PASSWORD: "RootSeguro#2026#MDB" #Contraseña MySQL
       MYSQL_DATABASE: tienda
-
+    command: --general-log=1 --slow-query-log=1 --long-query-time=1 #Registros de log para auditoría
   app:
     image: python:3.11-slim
     volumes: ["./app:/app"]
     working_dir: /app
-    command: ["python","vulnerable.py"]
-    depends_on: [postgres, mysql]
-
+    command: sh -c "pip install --no-cache-dir -r requirements.txt && tail -f /dev/null"
